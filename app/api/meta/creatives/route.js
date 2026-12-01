@@ -21,8 +21,9 @@ export async function GET(request) {
   const dir = searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
 
   try {
-    const { creatives, total } = await getMetaCreativeLibrary(start, end, { audience, sort, dir, limit: 20 });
-    return NextResponse.json({ range: { start, end }, creatives, total });
+    const { creatives, total, imageDebug } = await getMetaCreativeLibrary(start, end, { audience, sort, dir, limit: 20 });
+    // imageDebug: de dónde salió cada imagen y, si Meta rechazó alguna consulta, por qué.
+    return NextResponse.json({ range: { start, end }, creatives, total, imageDebug });
   } catch (err) {
     console.error('[api/meta/creatives] error:', err);
     return NextResponse.json(
