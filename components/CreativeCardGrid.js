@@ -34,8 +34,9 @@ function display(value, format) {
   return format(value);
 }
 
-// Square image box, image NOT cropped (object-contain): portrait/landscape
-// creatives get side/top bars instead of being cut off. Tries the original
+// Square image box (same size on every card), image NOT cropped
+// (object-contain): portrait/landscape creatives get side/top bars instead of
+// being cut off. Tries the original
 // image first, then the 600px thumbnail if the original fails to load
 // (expired/blocked URL), then falls back to a placeholder.
 function CreativeImage({ imageUrl, thumbnailUrl, alt }) {
@@ -55,7 +56,7 @@ function CreativeImage({ imageUrl, thumbnailUrl, alt }) {
       alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
-      className="h-full w-full object-contain"
+      className="absolute inset-0 h-full w-full object-contain"
       onError={() => {
         if (thumbnailUrl && src !== thumbnailUrl) setSrc(thumbnailUrl);
         else setFailed(true);
@@ -79,7 +80,9 @@ export default function CreativeCardGrid({ creatives }) {
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {creatives.map((c, index) => (
         <article key={`${c.adId}:${c.imageUrl || c.thumbnailUrl || ''}`} className="flex flex-col overflow-hidden border border-line bg-panel">
-          <div className="relative aspect-square bg-paper">
+          {/* overflow-hidden + img absolute: la caja se queda SIEMPRE cuadrada. Sin esto,
+              una imagen vertical (4:5) estira la caja y esa tarjeta sale más alta. */}
+          <div className="relative aspect-square overflow-hidden bg-paper">
             <CreativeImage imageUrl={c.imageUrl} thumbnailUrl={c.thumbnailUrl} alt={c.adName} />
             <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-ink font-body text-sm font-semibold text-white">
               {index + 1}
@@ -87,7 +90,10 @@ export default function CreativeCardGrid({ creatives }) {
           </div>
 
           <div className="flex flex-1 flex-col p-4">
-            <h3 className="line-clamp-2 font-display text-sm font-semibold text-ink" title={c.adName}>
+            <h3
+              className="font-display text-xs font-semibold leading-snug text-ink [overflow-wrap:anywhere]"
+              title={c.adName}
+            >
               {c.adName}
             </h3>
             <p className="mt-1 font-body text-xs text-ink/65">
@@ -95,7 +101,7 @@ export default function CreativeCardGrid({ creatives }) {
               {c.audience}
             </p>
             {c.campaignName && (
-              <p className="mt-0.5 truncate font-body text-xs text-ink/45" title={c.campaignName}>
+              <p className="mt-0.5 font-body text-[11px] leading-snug text-ink/45 [overflow-wrap:anywhere]" title={c.campaignName}>
                 {c.campaignName}
               </p>
             )}
